@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// サービス全体（すべてのバケット）に適用
+service firebase.storage {
+  // プロジェクトのバケットにマッチ
+  match /b/{bucket}/o {
+
+    // 名刺画像の保存先パス（例: /cards/{userId}/{fileName}）
+    // {userId} パス変数を使って、認証済みユーザーのUIDと一致するかを検証
+    match /cards/{userId}/{allPaths=**} {
+
+      // 認証済みのユーザー（=ADMIN_EMAILのユーザー）であり、
+      // かつ、アクセスしようとしているパスの{userId}が
+      // 自分のUIDである場合のみ、読み書きを許可する。
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
